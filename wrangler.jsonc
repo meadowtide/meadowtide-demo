@@ -1,0 +1,6 @@
+// 由 scripts/publish-demo-pages.mjs 產生，要改去改那支。只有靜態檔，沒有伺服器程式。
+{
+  "name": "meadowtide-demo",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "." }
+}
