@@ -5,22 +5,22 @@
   var TEXT = {
     zh: {
       title: "手機橫著玩",
-      step1: "從螢幕右上角往下滑，打開「直向鎖定」。",
-      step2: "手機橫著拿，頂端朝左。",
+      step1: "把手機橫著拿。",
+      step2: "畫面沒有滿版的話，從螢幕右上角往下滑，打開「直向鎖定」再橫拿。",
       start: "開始遊戲",
       test: "測試畫面",
     },
     en: {
       title: "Play sideways",
-      step1: "Swipe down from the top right corner and turn on Portrait Orientation Lock.",
-      step2: "Hold the phone sideways, top edge to the left.",
+      step1: "Hold the phone sideways.",
+      step2: "If the picture does not fill the screen, turn on Portrait Orientation Lock in Control Center.",
       start: "Start",
       test: "Test screen",
     },
     ja: {
       title: "横向きで遊ぶ",
-      step1: "画面右上から下にスワイプし、「画面縦向きのロック」をオンにします。",
-      step2: "スマホの上側を左にして、横向きに持ちます。",
+      step1: "スマホを横向きに持ちます。",
+      step2: "画面いっぱいに表示されない時は、「画面縦向きのロック」をオンにしてください。",
       start: "ゲームを始める",
       test: "画面テスト",
     },
@@ -66,6 +66,84 @@
   var frame = $("game");
   var card = $("card");
 
+  // iOS closes a page that uses too much memory without any error, then reloads it. Keep the last known
+  // stage so the card can show it. "pagehide" runs on a normal exit but not when the page is killed.
+  var RUN_KEY = "meadowtide.iphoneLastRun";
+  var run = null;
+  function saveRun() {
+    try {
+      if (run) localStorage.setItem(RUN_KEY, JSON.stringify(run));
+    } catch (e) {
+      // Storage full or blocked: the record is only a diagnostic.
+    }
+  }
+  function describe(r) {
+    if (!r) return "";
+    var os = (/OS (\d+(?:_\d+)*)/.exec(navigator.userAgent) || [])[1] || "?";
+    return (
+      "last " + r.stage + " " + r.percent + " " + Math.round((r.at - r.from) / 1000) + "s " +
+      (r.left ? "left" : r.hidden ? "background" : "killed") + " x" + r.count + (r.error ? " [" + r.error + "]" : "") + " / iOS " + os + "\n"
+    );
+  }
+  var previous = null;
+  try {
+    previous = JSON.parse(localStorage.getItem(RUN_KEY) || "null");
+  } catch (e) {
+    // Unreadable record: ignore it.
+  }
+  var lastRun = describe(previous);
+  function startRun() {
+    var now = Date.now();
+    run = { stage: "start", percent: "-", from: now, at: now, left: false, error: "", count: ((previous && previous.count) || 0) + 1 };
+    saveRun();
+    setInterval(watchRun, 500);
+  }
+  function noteError(message) {
+    if (!run || run.error) return;
+    run.error = String(message).slice(0, 120);
+    saveRun();
+  }
+  function watchRun() {
+    var child = frame.contentWindow;
+    try {
+      if (child && !child.__mtWatched && child.document.body) {
+        child.__mtWatched = true;
+        child.addEventListener("error", function (event) {
+          if (event.message) noteError(event.message);
+        });
+        child.addEventListener("unhandledrejection", function (event) {
+          noteError((event.reason && event.reason.message) || event.reason);
+        });
+        child.document.addEventListener("webglcontextlost", function () {
+          noteError("webglcontextlost");
+        }, true);
+      }
+      var percent = child.document.getElementById("bootPercent");
+      if (percent) run.percent = percent.textContent;
+    } catch (e) {
+      noteError(e.message);
+    }
+    run.at = Date.now();
+    saveRun();
+  }
+  window.__mtRunStage = function (name) {
+    if (!run) return;
+    run.stage = name;
+    run.at = Date.now();
+    saveRun();
+  };
+  window.addEventListener("pagehide", function () {
+    if (run) run.left = true;
+    saveRun();
+  });
+  window.addEventListener("pageshow", function () {
+    if (run) run.left = false;
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (run) run.hidden = document.hidden;
+    saveRun();
+  });
+
   // ?upright=1 previews the turned layout in a tall desktop window.
   var forceUpright = /[?&]upright=1/.test(location.search);
   function isLandscape() {
@@ -91,7 +169,7 @@
     stage.style.width = box.width + "px";
     stage.style.height = box.height + "px";
     stage.style.transform = box.transform;
-    $("info").textContent = [
+    $("info").textContent = lastRun + [
       box.mode,
       root.clientWidth + "x" + root.clientHeight,
       "i" + window.innerWidth + "x" + window.innerHeight,
@@ -123,6 +201,7 @@
     $(id).textContent = text[id];
   });
   $("start").addEventListener("click", function () {
+    startRun();
     open("index.html" + location.search);
   });
   $("test").addEventListener("click", function () {
