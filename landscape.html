@@ -2,62 +2,106 @@
 <html lang="zh-Hant">
   <head>
     <meta charset="UTF-8" />
+    
     <meta name="robots" content="noindex, nofollow" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <title>海風牧歌 Meadowtide</title>
     <style>
       html,
       body {
         margin: 0;
+        height: 100%;
         overflow: hidden;
         background: #0d0d0d;
         touch-action: none;
         overscroll-behavior: none;
+        -webkit-text-size-adjust: 100%;
+        user-select: none;
+        -webkit-user-select: none;
       }
-      iframe {
+      #stage {
         position: absolute;
         top: 0;
         left: 0;
+        overflow: hidden;
+        transform-origin: 0 0;
+      }
+      iframe {
+        display: block;
+        width: 100%;
+        height: 100%;
         border: 0;
+      }
+      #card {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        padding: 0 16px 0 max(16px, env(safe-area-inset-left));
+        background: linear-gradient(180deg, #a9dcd6 0%, #d6eeea 48%, #f3ead6 100%);
+        color: #4a3426;
+        font-family: -apple-system, "Noto Sans TC", "Hiragino Sans", sans-serif;
+      }
+      #card[hidden] {
+        display: none;
+      }
+      .panel {
+        box-sizing: border-box;
+        width: 330px;
+        padding: 16px 20px;
+        background: #fffaf0;
+        border: 2px solid #dcc195;
+        border-radius: 18px;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 22px;
+      }
+      ol {
+        margin: 0 0 12px;
+        padding-left: 1.4em;
+        font-size: 18px;
+        line-height: 1.5;
+      }
+      button {
+        font: inherit;
+        font-size: 18px;
+        font-weight: 700;
+        padding: 10px 24px;
+        color: #fffaf0;
+        background: #2b7a74;
+        border: 0;
+        border-radius: 999px;
+      }
+      #test {
+        padding: 10px 12px;
+        color: #2b7a74;
+        background: transparent;
+      }
+      #info {
+        margin: 8px 0 0;
+        font-size: 12px;
+        color: #7a5c44;
       }
     </style>
   </head>
   <body>
-    <iframe id="game" title="海風牧歌 Meadowtide" allow="autoplay; fullscreen; gamepad; clipboard-write"></iframe>
-    
-    <script>
-      (() => {
-        const frame = document.getElementById("game");
-        const meta = document.querySelector('meta[name="viewport"]');
-        const normal = meta.content;
-        const long = Math.max(screen.width, screen.height);
-        const short = Math.min(screen.width, screen.height);
-        let sawLandscape = false;
-        const angleIsLandscape = () =>
-          Math.abs(window.orientation || 0) === 90 || !!screen.orientation?.type?.startsWith("landscape");
-        const fit = () => {
-          const root = document.documentElement;
-          const landscapeNow = angleIsLandscape();
-          if (landscapeNow) sawLandscape = true;
-          const layoutIsLandscape = root.clientWidth > root.clientHeight && window.innerWidth > window.innerHeight;
-          const uprightAgain = sawLandscape && !landscapeNow;
-          const force = !uprightAgain && (!layoutIsLandscape || meta.content !== normal);
-          const content = force ? normal.replace("width=device-width", `width=${long}`) : normal;
-          if (meta.content !== content) meta.content = content;
-          frame.style.width = force ? `${long}px` : "100vw";
-          frame.style.height = force ? `${short}px` : "100vh";
-          window.scrollTo(0, 0);
-        };
-        const refit = () => {
-          fit();
-          for (const ms of [150, 400, 900, 1600]) setTimeout(fit, ms);
-        };
-        for (const name of ["resize", "orientationchange", "pageshow"]) window.addEventListener(name, refit);
-        fit();
-        frame.src = "index.html" + location.search;
-        frame.addEventListener("load", () => frame.contentWindow?.focus());
-      })();
-    </script>
+    <div id="stage">
+      <iframe id="game" title="海風牧歌 Meadowtide" allow="autoplay; fullscreen; gamepad; clipboard-write"></iframe>
+      <div id="card" hidden>
+        <div class="panel">
+          <h1 id="title"></h1>
+          <ol>
+            <li id="step1"></li>
+            <li id="step2"></li>
+          </ol>
+          <button id="start" type="button"></button>
+          <button id="test" type="button"></button>
+          <p id="info"></p>
+        </div>
+      </div>
+    </div>
+    <script src="landscape.js"></script>
   </body>
 </html>

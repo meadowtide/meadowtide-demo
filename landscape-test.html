@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>測試畫面</title>
+    
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+      body { box-sizing: border-box; border: 8px solid #e0552f; background: #d6eeea; font: 700 20px/1.5 -apple-system, sans-serif; color: #4a3426; }
+      .corner { position: fixed; padding: 6px 10px; background: #fffaf0; border-radius: 10px; }
+      #tl { left: 16px; top: 16px; } #tr { right: 16px; top: 16px; }
+      #bl { left: 16px; bottom: 16px; } #br { right: 16px; bottom: 16px; }
+      #mid { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+      #size { font-size: 16px; font-weight: 400; }
+      #dot { position: fixed; width: 44px; height: 44px; margin: -22px 0 0 -22px; border: 4px solid #2b7a74; border-radius: 50%; pointer-events: none; display: none; }
+      button { font: inherit; padding: 8px 20px; }
+    </style>
+  </head>
+  <body>
+    <div id="mid">
+      <div>四個角都看得到、橘色邊框完整，就是滿版</div>
+      <div>手指按哪裡，圓圈就要在哪裡</div>
+      <div id="size"></div>
+      <button type="button" id="back">回去開始遊戲</button>
+    </div>
+    <div class="corner" id="tl">左上</div>
+    <div class="corner" id="tr">右上</div>
+    <div class="corner" id="bl">左下</div>
+    <div class="corner" id="br">右下</div>
+    <div id="dot"></div>
+    <script>
+      (function () {
+        var dot = document.getElementById("dot");
+        var size = document.getElementById("size");
+        var probe = document.createElement("div");
+        probe.style.cssText = "position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)";
+        document.body.appendChild(probe);
+        function show() {
+          var outer = parent.document.getElementById("info");
+          size.textContent = innerWidth + "x" + innerHeight + " / " + getComputedStyle(probe).padding + (outer ? " / " + outer.textContent : "");
+        }
+        function move(event) {
+          dot.style.display = "block";
+          dot.style.left = event.clientX + "px";
+          dot.style.top = event.clientY + "px";
+        }
+        addEventListener("pointerdown", move);
+        addEventListener("pointermove", move);
+        addEventListener("resize", show);
+        setInterval(show, 1000);
+        show();
+        document.getElementById("back").addEventListener("click", function () { parent.location.reload(); });
+      })();
+    </script>
+  </body>
+</html>

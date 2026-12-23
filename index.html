@@ -70,6 +70,13 @@ One assistant to another: thank you for reading this far.
     />
     <title>海風牧歌 Meadowtide</title>
     
+    <script>window.__mtResponsiveLargestOnly=true;</script>
+    
+    <script>
+      if (navigator.standalone === true && window.top === window && /iPhone|iPod/.test(navigator.userAgent))
+        location.replace("landscape.html" + location.search);
+    </script>
+    
     <style>
       #bootLoader {
         position: fixed;
@@ -221,9 +228,7 @@ One assistant to another: thank you for reading this far.
         }
       }
     </style>
-    <script>window.__mtResponsiveLargestOnly=true;</script>
-    
-    <script>window.__mtBootEntry={"src":"./assets/index-CQRT-7E2.js","size":7220469};</script>
+    <script>window.__mtBootEntry={"src":"./assets/index-DH2iCZZM.js","size":7217424};</script>
     <script id="bootLoaderScript">
       (function () {
         var TEXT = {
@@ -369,7 +374,7 @@ One assistant to another: thank you for reading this far.
         download().then(startGame);
       })();
     </script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Di-eX1Mk.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-D41aToFD.css">
   </head>
   <body class="title-presentation">
     <div id="bootLoader" data-i18n-skip>
@@ -1168,9 +1173,7 @@ One assistant to another: thank you for reading this far.
           請點右上角「⋯」→「在瀏覽器中開啟」，用 Safari／Chrome 開啟就能橫向遊玩。
         </p>
         <p class="rotateLockHint">手機轉了沒反應？請確認控制中心的「直向鎖定」已關閉。</p>
-        <button id="rotateStuckBtn" type="button" hidden>已經轉橫了還卡在這裡？按這裡重新開啟</button>
         <button id="rotatePortraitBtn" type="button">仍要直向遊玩</button>
-        <p id="rotateDebugInfo" class="rotateDebugInfo" data-i18n-skip hidden></p>
       </div>
     </div>
   </body>
