@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>海風牧歌 Meadowtide</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: #0d0d0d;
+        touch-action: none;
+        overscroll-behavior: none;
+      }
+      iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        border: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <iframe id="game" title="海風牧歌 Meadowtide" allow="autoplay; fullscreen; gamepad; clipboard-write"></iframe>
+    
+    <script>
+      (() => {
+        const frame = document.getElementById("game");
+        const meta = document.querySelector('meta[name="viewport"]');
+        const normal = meta.content;
+        const long = Math.max(screen.width, screen.height);
+        const short = Math.min(screen.width, screen.height);
+        let sawLandscape = false;
+        const angleIsLandscape = () =>
+          Math.abs(window.orientation || 0) === 90 || !!screen.orientation?.type?.startsWith("landscape");
+        const fit = () => {
+          const root = document.documentElement;
+          const landscapeNow = angleIsLandscape();
+          if (landscapeNow) sawLandscape = true;
+          const layoutIsLandscape = root.clientWidth > root.clientHeight && window.innerWidth > window.innerHeight;
+          const uprightAgain = sawLandscape && !landscapeNow;
+          const force = !uprightAgain && (!layoutIsLandscape || meta.content !== normal);
+          const content = force ? normal.replace("width=device-width", `width=${long}`) : normal;
+          if (meta.content !== content) meta.content = content;
+          frame.style.width = force ? `${long}px` : "100vw";
+          frame.style.height = force ? `${short}px` : "100vh";
+          window.scrollTo(0, 0);
+        };
+        const refit = () => {
+          fit();
+          for (const ms of [150, 400, 900, 1600]) setTimeout(fit, ms);
+        };
+        for (const name of ["resize", "orientationchange", "pageshow"]) window.addEventListener(name, refit);
+        fit();
+        frame.src = "index.html" + location.search;
+        frame.addEventListener("load", () => frame.contentWindow?.focus());
+      })();
+    </script>
+  </body>
+</html>
