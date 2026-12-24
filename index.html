@@ -228,18 +228,20 @@ One assistant to another: thank you for reading this far.
         }
       }
     </style>
-    <script>window.__mtBootEntry={"src":"./assets/index-B6FWIdeN.js","size":7450900};</script>
+    <script>window.__mtBootEntry={"src":"./assets/index-D54VpTLM.js","size":7576094};</script>
+    <script>window.__mtEarlyFiles={"v":"58c2cffba918","files":[["assets/avatar/base-female.glb",646900],["assets/avatar/base-female-bulge.bin",1059300],["assets/avatar/base-female-thin.bin",1059300],["assets/avatar/base-female-fat.bin",1059300],["assets/avatar/base-female-arm_L.bin",1105104],["assets/avatar/base-female-arm_R.bin",1105104],["assets/avatar/base-female-foot_L.bin",493920],["assets/avatar/base-female-foot_R.bin",493920],["assets/avatar/base-female-abdomen.bin",294044],["assets/avatar/base-female-chest.bin",427500],["assets/avatar/base-female-collar.bin",758472],["assets/avatar/base-female-abs.bin",138320],["assets/avatar/base-female-arms.bin",132678],["assets/avatar/base-female-leanArms.bin",132678],["assets/avatar/base-female-torso.bin",219067],["assets/avatar/base-female-leanTorso.bin",219067],["assets/avatar/base-female-legs.bin",148960],["assets/avatar/base-female-leanLegs.bin",148960],["assets/avatar/garments/female/heroine_top.glb",429048],["assets/avatar/garments/female/f_hero_pants.glb",417676],["assets/avatar/garments/female/f_hero_shoes.glb",440528],["assets/avatar/garments/female/f_hero_necklace.glb",359332],["assets/avatar/garments/female/f_hero_bag.glb",590772],["assets/avatar/garments/female/hair_heroine.glb",348732],["assets/avatar/garments/female/hairband_heroine.glb",177796],["assets/anim/native-npc-locomotion.glb",140160],["assets/anim/native-npc-idle.glb",233176],["assets/anim/walk-female.glb",73732],["assets/anim/library/fbx/Standing Idle.glb",91208],["assets/video/opening.mp4",8903068]]};</script>
     <script id="bootLoaderScript">
       (function () {
         var TEXT = {
-          zh: { download: "正在下載遊戲資料", engine: "正在啟動遊戲", world: "正在建造海風島", done: "準備完成", tip: "第一次載入需要一點時間，之後會快很多。", slow: "還在努力載入中……若很久都沒有變化，請重新整理頁面。", error: "載入失敗，請確認網路連線後重新整理。", reload: "重新整理" },
-          en: { download: "Downloading game data", engine: "Starting the game", world: "Building the island", done: "Ready", tip: "The first load takes a moment. It is faster next time.", slow: "Still loading... If nothing changes for a long time, please refresh the page.", error: "Loading failed. Please check your connection and refresh.", reload: "Refresh" },
-          ja: { download: "ゲームデータをダウンロード中", engine: "ゲームを起動中", world: "島を準備中", done: "準備完了", tip: "初回の読み込みには少し時間がかかります。次回からは速くなります。", slow: "まだ読み込み中です……しばらく変化がない場合は再読み込みしてください。", error: "読み込みに失敗しました。接続を確認して再読み込みしてください。", reload: "再読み込み" }
+          zh: { download: "正在下載遊戲資料", hero: "正在準備主角", engine: "正在啟動遊戲", world: "正在建造海風島", done: "準備完成", tip: "第一次載入需要一點時間，之後會快很多。", slow: "還在努力載入中……若很久都沒有變化，請重新整理頁面。", error: "載入失敗，請確認網路連線後重新整理。", reload: "重新整理" },
+          en: { download: "Downloading game data", hero: "Getting your character ready", engine: "Starting the game", world: "Building the island", done: "Ready", tip: "The first load takes a moment. It is faster next time.", slow: "Still loading... If nothing changes for a long time, please refresh the page.", error: "Loading failed. Please check your connection and refresh.", reload: "Refresh" },
+          ja: { download: "ゲームデータをダウンロード中", hero: "主人公を準備中", engine: "ゲームを起動中", world: "島を準備中", done: "準備完了", tip: "初回の読み込みには少し時間がかかります。次回からは速くなります。", slow: "まだ読み込み中です……しばらく変化がない場合は再読み込みしてください。", error: "読み込みに失敗しました。接続を確認して再読み込みしてください。", reload: "再読み込み" }
         };
         var STAGES = {
           download: { from: 0.02, to: 0.6 },
           engine: { from: 0.6, to: 0.8, creep: 5 },
-          world: { from: 0.8, to: 0.97, creep: 8 },
+          world: { from: 0.8, to: 0.9, creep: 6 },
+          hero: { from: 0.9, to: 0.98, creep: 8 },
           done: { from: 1, to: 1 }
         };
         var locale = "zh";
@@ -248,7 +250,7 @@ One assistant to another: thank you for reading this far.
           if (saved && TEXT[saved.locale]) locale = saved.locale;
         } catch (e) {}
         var t = TEXT[locale];
-        var state = { stage: "download", value: 0.02, finished: false, failed: false };
+        var state = { stage: "download", value: 0.02, size: "", finished: false, failed: false };
         var el = {};
         function ready(fn) {
           if (document.readyState !== "loading") fn();
@@ -270,7 +272,7 @@ One assistant to another: thank you for reading this far.
         function render() {
           if (!bind()) return;
           var shown = Math.max(0.02, Math.min(1, state.value));
-          el.label.textContent = t[state.stage] || "";
+          el.label.textContent = (t[state.stage] || "") + (state.stage === "download" ? state.size : "");
           el.percent.textContent = Math.round(shown * 100) + "%";
           el.bar.setAttribute("aria-valuenow", String(Math.round(shown * 100)));
           el.fill.style.transition = "";
@@ -353,28 +355,99 @@ One assistant to another: thank you for reading this far.
             return import(entry.src);
           }).catch(fail);
         }
+        // 手機第一次玩：建角頁的主角和開場動畫跟主程式一起抓好，存進 Cache Storage(src/early-files.ts 從那裡拿)。
+        // 只有還沒有存檔時才抓；抓不到就算了，進遊戲後照原本的方式再抓。清單由 scripts/early-files.mjs 寫進來。
+        var early = window.__mtEarlyFiles;
+        function wantsEarly() {
+          try {
+            var ua = navigator.userAgent || "";
+            var phone = /iPhone|iPad|iPod|Android|Mobile/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+            if (!early || !phone || !window.caches || !window.ReadableStream) return false;
+            for (var i = 0; i < localStorage.length; i++) if (/^meadowtide\.save\./.test(localStorage.key(i))) return false;
+            return true;
+          } catch (e) { return false; }
+        }
+        function earlyDownload(onBytes) {
+          var name = "mt-early-" + early.v;
+          var queue = early.files.slice();
+          function one(cache, file) {
+            var url = new URL(file[0], document.baseURI).href;
+            var got = 0;
+            return cache.match(url).then(function (hit) {
+              if (hit) { onBytes(file[1]); return; }
+              var abort = new AbortController();
+              var timer = 0;
+              function alive() { clearTimeout(timer); timer = setTimeout(function () { abort.abort(); }, 15000); }
+              alive();
+              return fetch(url, { cache: "no-store", credentials: "same-origin", signal: abort.signal }).then(function (response) {
+                if (!response.ok || !response.body) throw new Error(String(response.status));
+                var reader = response.body.getReader();
+                var parts = [];
+                function pump() {
+                  return reader.read().then(function (chunk) {
+                    if (chunk.done) return;
+                    alive();
+                    parts.push(chunk.value);
+                    got += chunk.value.byteLength;
+                    onBytes(chunk.value.byteLength);
+                    return pump();
+                  });
+                }
+                return pump().then(function () {
+                  if (got !== file[1]) throw new Error("size");
+                  return cache.put(url, new Response(new Blob(parts), { headers: { "Content-Type": response.headers.get("content-type") || "application/octet-stream" } }));
+                });
+              }).then(function () { clearTimeout(timer); }, function (error) {
+                clearTimeout(timer);
+                onBytes(file[1] - got); // 進度照走，這個檔進遊戲後再抓
+                if (window.console) console.warn("[boot-loader] 先抓的檔沒抓到", file[0], error);
+              });
+            });
+          }
+          return caches.keys().then(function (names) {
+            return Promise.all(names.map(function (n) { return n.indexOf("mt-early-") === 0 && n !== name ? caches.delete(n) : null; }));
+          }).then(function () { return caches.open(name); }).then(function (cache) {
+            function next() {
+              var file = queue.shift();
+              return file ? one(cache, file).then(next) : undefined;
+            }
+            return Promise.all([next(), next(), next(), next(), next()]);
+          }).catch(function (error) { if (window.console) console.warn("[boot-loader]", error); });
+        }
         function download() {
           if (!window.fetch || !window.ReadableStream || location.protocol === "file:") return Promise.resolve();
-          return fetch(entry.src, { credentials: "same-origin" }).then(function (response) {
+          var extra = wantsEarly();
+          var extraTotal = extra ? early.files.reduce(function (sum, f) { return sum + f[1]; }, 0) : 0;
+          var extraBytes = 0, mainBytes = 0, mainTotal = entry.size || 0;
+          function both() {
+            var all = extraTotal + mainTotal, now = Math.min(all, extraBytes + mainBytes);
+            state.size = " " + Math.round(now / 1e6) + "/" + Math.round(all / 1e6) + " MB";
+            setDownload(now / all);
+          }
+          var side = extra ? earlyDownload(function (n) { extraBytes += n; both(); }) : Promise.resolve();
+          var main = fetch(entry.src, { credentials: "same-origin" }).then(function (response) {
             if (!response.ok || !response.body) return;
             var total = entry.size || Number(response.headers.get("content-length")) || 0;
+            mainTotal = total;
             var reader = response.body.getReader();
             var received = 0;
             function pump() {
               return reader.read().then(function (chunk) {
                 if (chunk.done) return;
                 received += chunk.value.byteLength;
-                setDownload(total ? received / total : 1 - 1 / (1 + received / 2000000));
+                if (extraTotal) mainBytes = received, both();
+                else setDownload(total ? received / total : 1 - 1 / (1 + received / 2000000));
                 return pump();
               });
             }
             return pump();
-          }).then(function () { setDownload(1); }, function () {});
+          }).then(function () { mainBytes = mainTotal; }, function () {});
+          return Promise.all([main, side]).then(function () { setDownload(1); });
         }
         download().then(startGame);
       })();
     </script>
-    <link rel="stylesheet" crossorigin href="./assets/index-B_PNUhOv.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-B_JQ8CdI.css">
   </head>
   <body class="title-presentation">
     <div id="bootLoader" data-i18n-skip>
