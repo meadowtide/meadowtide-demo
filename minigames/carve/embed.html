@@ -223,7 +223,7 @@ body.embed #goal{width:100px}body.embed #goal.paint{width:124px}body.embed #goal
 :root[lang=ja] body{font-family:"Noto Sans JP",system-ui,sans-serif}
 :root[lang=ja] :is(h1,h2,h3,.pc b,.t b,.go,.big,#back){font-family:"M PLUS Rounded 1c","Noto Sans JP",sans-serif}
 /* 嵌進海風牧歌本篇時(embed.html)：本篇規定畫面上的字至少 18px；手機橫放也留著標題列，才按得到「離開」 */
-body.embed{font-size:18px}
+body.embed{font-size:18px}body.embed .end{grid-template-columns:minmax(0,1fr)}
 body.embed :is(#introBox .safe,.spinHint,.pc b,.chips button,.free p,.t b,.t span,.tip,#dragBar,.sw span,.tools button,.tools button.big,.btns button,.trio button,#helpBox li,#langNote,.langs button,.stat span,#hold,#renBox p,#renIn,.zoom button,.box p){font-size:18px!important;letter-spacing:0}
 body.embed #tutBub,body.embed :is(#tutBub .n,#tutBub button,#freeTut){font-size:18px}
 body.embed .sw{width:62px}body.embed .t{max-width:calc(100% - 200px)}
