@@ -82,7 +82,8 @@
     var os = (/OS (\d+(?:_\d+)*)/.exec(navigator.userAgent) || [])[1] || "?";
     return (
       "last " + r.stage + " " + r.percent + " " + Math.round((r.at - r.from) / 1000) + "s " +
-      (r.left ? "left" : r.hidden ? "background" : "killed") + " x" + r.count + (r.error ? " [" + r.error + "]" : "") + " / iOS " + os + "\n"
+      (r.left ? "left" : r.hidden ? "background" : "killed") + " x" + r.count + (r.error ? " [" + r.error + "]" : "") + " / iOS " + os + "\n" +
+      Object.keys(r.notes || {}).map(function (key) { return key + " " + r.notes[key] + "\n"; }).join("")
     );
   }
   var previous = null;
@@ -94,7 +95,7 @@
   var lastRun = describe(previous);
   function startRun() {
     var now = Date.now();
-    run = { stage: "start", percent: "-", from: now, at: now, left: false, error: "", count: ((previous && previous.count) || 0) + 1 };
+    run = { stage: "start", percent: "-", from: now, at: now, left: false, error: "", notes: {}, count: ((previous && previous.count) || 0) + 1 };
     saveRun();
     setInterval(watchRun, 500);
   }
@@ -130,6 +131,13 @@
     if (!run) return;
     run.stage = name;
     run.at = Date.now();
+    saveRun();
+  };
+  // One line per key that later stages do not overwrite: how the opening movie went, which character failed.
+  window.__mtRunNote = function (key, text) {
+    if (!run) return;
+    if (text) run.notes[key] = String(text).slice(0, 80);
+    else delete run.notes[key];
     saveRun();
   };
   window.addEventListener("pagehide", function () {
